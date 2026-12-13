@@ -1,0 +1,831 @@
+## [integration 3.1.38] - 2026-12-13
+
+### xhttp stream 同意自动改 packet-up（吸收转换器 v1.1.22）
+
+- 同意参 xhttp_packet=1（长链参数或页面勾选存短链 xpacket 字段）：
+  stream-up/stream-one 自动改 packet-up 并标记「（已自动改packet-up）」；
+  不带参维持提示标记不改。
+- 转换器页脚版本随源码更新至 v1.1.22。
+
+## [integration 3.1.37] - 2026-12-13
+
+### xhttp stream 模式提示标记（吸收转换器 v1.1.21）
+
+- 原生保留的 stream-up/stream-one xhttp 节点名后加
+  「（stream模式，CF后需packet-up）」标记，packet-up/auto 不标记，mode 不改。
+- 转换器页脚版本随源码更新至 v1.1.21。
+
+## [integration 3.1.36] - 2026-12-13
+
+### XHTTP 配套补齐（吸收转换器 v1.1.20）
+
+- type=splithttp 别名归一为 xhttp。
+- sing-box 等无 xhttp 传输的格式降级 WS 时，节点名加「（xhttp降级WS）」标记，
+  不再静默降级。
+- 转换器页脚版本随源码更新至 v1.1.20。
+
+## [integration 3.1.35] - 2026-12-13
+
+### XHTTP 节点缺省原生发放
+
+- 订阅转换的 Clash 输出缺省保留原生 xhttp 节点（Mihomo 新内核已支持；
+  纯 xhttp 服务端降级为 WS 根本连不上）。部署变量 XHTTP_CLASH=0 可关闭，
+  关闭时恢复降级 WS（仅适合同时支持 WS 的服务端）。
+- sing-box 无 XHTTP，维持降级不变。
+
+## [integration 3.1.34] - 2026-12-13
+
+### 订阅转换 DNS 双栈（吸收转换器 v1.1.19）
+
+- sing-box 配置：DNS 策略改为双栈 v4 优先，fakeip 增加 IPv6 段，
+  新增国内/国外 IPv6 DNS 服务器与 CN 域名 AAAA 规则，TUN 入站加 IPv6 地址。
+- Clash 配置：TUN DNS 劫持补 IPv6，四组 DNS 名单补 IPv6 DoH 条目，
+  hosts 补 v6 地址，fake-ip 关闭映射。
+- 转换器页脚版本随源码更新至 v1.1.19。
+
+## [integration 3.1.33] - 2026-12-12
+
+### 伯乐种子远程更新通道：实例自动跟进新名单
+
+- 伯乐优选种子名单新增远程更新：实例定期从维护方镜像拉取最新种子
+  （校验字段白名单与时效后存 KV），拉取失败或镜像名单不新于内置版时
+  回落内置种子，生成行为不变。种子由维护方定时测量充实，部署者零操作
+  自动跟进；不收集部署者任何数据（只读拉取公开名单）。
+- 自建镜像的部署者可用环境变量 BOLE_SEED_URL 指向自己的种子地址。
+
+## [integration 3.1.32] - 2026-12-12
+
+### 伯乐优选内置：自测种子名单进产品，面板直接选源生成节点
+
+- 新增内置优选来源「伯乐优选」：一份自家实测的优选 IP 种子名单随产品交付
+  （data/bole-seed.json，含机房、延迟、成功率与测量视角标注），后台
+  「优选订阅生成」新增伯乐优选与混合两种模式——选好数量保存，订阅直接
+  生成优选入口节点（server 为优选 IP，host/SNI 保留部署域名），零额外
+  工具、零导入步骤。混合模式下伯乐节点优先占位、地区优选补足覆盖。
+- 伯乐节点与地区优选节点走同一活池探测：生成时实时 TCP 探测、失效剔除、
+  健康档案记账，客户端 url-test 继续兜底。种子过期（48 小时）时后台
+  明确提示，节点仍生成但不再冒充新鲜数据。
+- 候选池记账：Cloudflare 官方 IP 段快照随包内置（data/cf-ranges.json），
+  种子来源分类标注；未测候选不冒充优选。种子由维护方多视角测量充实、
+  随版本更新，不收集部署者任何数据。
+- ADD.txt 新增指令 ipf://bole?limit=N（可带 colo=HKG 机房过滤），
+  与地区指令同构、可并存。
+
+### 转换器吸收 v1.1.12–v1.1.16 与 T578
+
+- sing-box 骨架 AI 类选择器默认改回默认代理组；普通构建默认代理组
+  默认自动选择组（分组默认规范）。
+- 源订阅 subscription-userinfo 中继：转换时抓取的源订阅自带用量头
+  （已用/总量/到期）累积后回伺到转换后订阅，客户端显示真实用量；
+  手填总量优先于中继总量，到期取最早。
+- 自建源手填已用与到期：表单新增「已用」「到期」两项，随短链记录
+  保存与同步，进 subscription-userinfo；长链 used/expire 参数同路。
+- Surge/Loon/QuanX 主选择组去掉 DIRECT 成员，引导 DNS 改
+  DoH-443 形态（直连收紧）。
+
+### 数据刷新
+
+- best-cf-tools 统计数据刷新（仅星数/forks 与统计时间）。
+
+## [integration 3.1.31] - 2026-12-06
+
+### XHTTP packet-up server support: XHTTP now works end to end through this Worker
+
+- Why this release exists (measured 2026-12-06): the stream modes of XHTTP (stream-one / stream-up) send the uplink as one never-ending HTTP request body. Against a Cloudflare Worker deployment, such requests never reach the Worker at all — the edge holds the stream and resets it (HTTP/2 PROTOCOL_ERROR after ~15 s, zero Worker invocations), from residential and datacenter networks alike, for Mihomo and Xray clients alike. Finite request bodies reach the Worker instantly. So no generator fix could ever make stream-mode XHTTP work through this deployment pattern; the transport has to be packet-up, whose uplink is a series of finite POSTs.
+- New server-side packet-up session layer (this project's own code, alongside — not replacing — the vendored stream handler): `POST /<session>/<seq>` packets are reassembled in sequence order into one target connection, and `GET /<session>` returns the downlink stream (VLESS response header first, then the target's bytes). Sessions are validated with the same feature-marker and padding checks the base applies to stream XHTTP. Sessions live in a Durable Object (one instance per session): measured on this artifact, a plain Worker isolate holding a cross-request session (open stream + socket) is silently reaped ~0.3 s after the handler returns — six stream constructions all died the same way, while a minimal Worker with the identical pattern streams fine; the Durable Object is the platform's substrate for exactly this stateful shape and holds the session for its whole life. Deployment requirement: the Worker must be deployed with the `PU_SESSION` Durable Object binding (class `IPF_PUSession`, SQLite migration; the project's deploy tooling carries it via `--do-pu`). Without the binding, claimed packet-up requests return an explicit 503 instead of silently falling into the stream path; everything else is unaffected. Egress follows the base's strategy: direct first (hostname and DoH-resolved IPs), then the default proxyip relay (which routes by the first packet's SNI, so the fallback covers TLS targets; plaintext targets rely on direct). Every failure is logged with its real cause. Capability boundaries: VLESS/TCP only — UDP and Trojan packet-up are rejected explicitly; stream-mode XHTTP keeps using the vendored handler exactly as before; the layer only claims requests shaped like packet-up (a session id — 32-hex or dashed UUID — in the path), nothing else changes. Verified end to end on 2026-12-06 with a real Mihomo v1.19.34 client against a live deployment: generate_204, a real HTTPS page fetch, and the Free CPU budget cutting an over-budget download mid-stream.
+- Generator: kept-native XHTTP output is now emitted with `mode: packet-up` (Clash nodes when XHTTP_CLASH=1, and v2ray share links), replacing stream-one/auto — packet-up is equally a standard mode against a native Xray server, so the same generated config works against both this Worker and a plain Xray endpoint. The Free CPU budget (3.1.30) also covers packet-up sessions.
+- 本版缘起（2026-12-06 实测钉死）：XHTTP 的 stream 模式（stream-one/stream-up）用一条永不结束的请求体传上行；对部署在 Cloudflare Worker 上的服务，这类请求根本到不了 Worker——边缘把流扣住并重置（约 15 秒后 HTTP/2 PROTOCOL_ERROR，Worker 零调用），家庭宽带与机房网络、Mihomo 与 Xray 客户端皆然；有限请求体则瞬间到达。所以生成器再怎么修，stream 模式也不可能经本部署形态跑通，必须换 packet-up（上行切成一串有限 POST）。
+- 新增服务端 packet-up 会话层（本项目自研，与基底的流式处理器并行、不替换它）：`POST /<会话号>/<序号>` 按序拼包写入同一条目标连接，`GET /<会话号>` 取回下行流（先回 VLESS 响应头，再持续泵目标回包）。会话校验与基底对 stream XHTTP 的特征标记＋padding 校验同口径。会话放在 Durable Object 里（一实例一会话）：实测本成品在普通 Worker 里跨请求拼会话（长流＋套接字）时，处理器一返回 isolate 约 0.3 秒就被静默回收，六种流形态全灭，而同账号的极简 Worker 用相同写法能长开——Durable Object 正是平台为这种有状态会话设计的底座，会话全程常驻。部署要求：Worker 须绑 `PU_SESSION` Durable Object 命名空间（类名 `IPF_PUSession`，SQLite 迁移；本项目部署工具以 `--do-pu` 带上）；缺绑定时被认领的 packet-up 请求回 503 明示，不静默掉进流式路径，其余功能不受影响。出站与基底同策略：直连优先（域名与 DoH 解析 IP 都试），全败回落默认 proxyip 中继（中继按首包 SNI 转发，兜底覆盖 TLS 目标；明文目标以直连为准），失败原因按实情记日志。能力边界：仅 VLESS/TCP——UDP 与 Trojan 的 packet-up 明确拒绝；stream 模式仍走基底原路径；本层只认领 packet-up 形态的请求（路径带会话号——32 位十六进制或带连字符 UUID），其余一切不变。2026-12-06 已在真实部署上用真 Mihomo v1.19.34 客户端端到端实测通过：generate_204、真实 HTTPS 页面取回、Free CPU 预算在超额下载中途切断，三项皆实证。
+- 生成器：保留原生的 XHTTP 输出统一改发 `mode: packet-up`（XHTTP_CLASH=1 时的 Clash 节点与 v2ray 分享链接），取代 stream-one/auto——packet-up 对原生 Xray 服务端同样是标准模式，同一份生成配置对本 Worker 与普通 Xray 端点都能用。Free CPU 预算（3.1.30）同样覆盖 packet-up 会话。
+
+## [integration 3.1.30] - 2026-12-06
+
+### XHTTP that Clash clients can actually use, plus an opt-in Free CPU budget
+
+- XHTTP end to end for Clash/Mihomo clients: the built-in converter now captures the full XHTTP parameter set from vless/trojan links (path, host, mode, the xmux connection-reuse settings from the link's extra JSON mapped to Mihomo's reuse-settings, and the padding feature fields mapped to `x-padding-*` — the server only routes a request to its XHTTP handler when that feature marker is present, so without them the session never arrives). A new deployment variable, XHTTP_CLASH=1, makes Clash output keep native `network: xhttp` nodes with `xhttp-opts` (requires a Mihomo kernel with XHTTP support — merged upstream in March 2026; verified end to end against Mihomo v1.19.34, stream-one and packet-up). The variable defaults to off: without it, XHTTP nodes degrade to WebSocket with the same path/host, so older kernels and every other client still get a working node. sing-box output degrades the same way (sing-box has no XHTTP transport). Share-link (v2ray) output now round-trips the XHTTP parameters faithfully. Before this release the converter dropped the XHTTP parameters at parse time — Clash output carried a bare `network: xhttp` with no path, and sing-box output carried no transport at all — so XHTTP nodes generated by this project were not actually usable by Clash-family clients; that is now fixed on both the native and the degraded path. The converter-side change is also being synced to the standalone converter repositories.
+- Two interoperability fixes found by live wire capture the same day and included in this release: generated Clash nodes now carry `x-padding-obfs-mode: true` (without it Mihomo silently falls back to its default Referer padding and the server's feature check never matches), and `no-grpc-header: true` (a `Content-Type: application/grpc` request header is rejected at the Cloudflare edge with a 403 before it can reach the Worker, so stream-mode clients must not send it).
+- Free CPU protection (opt-in, off by default): setting the deployment variable FREECPU=1 gives every proxied connection a shared two-way budget — FREECPU_BYTES bytes (default 33554432 = 32 MiB) and FREECPU_CHUNKS chunks (default 4096); exceeding either disconnects that connection (a client reconnect starts a fresh budget; in-connection retries keep counting). Coverage: VLESS/Trojan WebSocket and gRPC uplinks, the shared downlink pump, and the XHTTP relay. UDP/DNS forwarding is out of scope. Honest limits: this is a traffic and operation-count budget, not a guarantee that a free account's CPU can never be exceeded; while it is on, large downloads and long-lived connections will be cut at the budget and reconnect — that is the intended trade-off, and both numbers are tunable per deployment. The mechanism is credited to byJoey/cfnew (that repository ships no license, so only the mechanism was adopted; the implementation here is original).
+- XHTTP 在 Clash 系客户端真正可用（端到端）：内置转换器现在完整捕获 vless/trojan 链接的 XHTTP 参数（path、host、mode，extra JSON 里的 xmux 连接复用设置映射为 Mihomo 的 reuse-settings，以及 padding 特征字段映射为 `x-padding-*`——服务端靠这个特征标记把请求路由进 XHTTP 处理，缺了它会话根本到不了）。新增部署变量 XHTTP_CLASH=1：开启后 Clash 输出保留原生 `network: xhttp` 节点与 `xhttp-opts`（需带 XHTTP 支持的 Mihomo 内核——上游 2026 年 3 月合入；已对 Mihomo v1.19.34 做 stream-one 与 packet-up 双模式端到端实测）。变量默认关：关时 XHTTP 节点降级为同 path/host 的 WebSocket 节点，旧内核与其他客户端拿到的都是能用的节点；sing-box 输出同样降级（sing-box 无 XHTTP 传输）。分享链接（v2ray）输出现在完整回带 XHTTP 参数。此前转换器在解析时就把 XHTTP 参数丢掉——Clash 输出只有光秃秃的 `network: xhttp`、没有 path，sing-box 输出干脆没有传输层——本项目生成的 XHTTP 节点在 Clash 系客户端实际用不了；本版在原生与降级两条路上都修好了。转换器侧改动将按双向同步规矩同步给独立转换器双仓。
+- 同日实测抓包发现并随本版带上的两个互通修复：生成的 Clash 节点带 `x-padding-obfs-mode: true`（缺了它 Mihomo 会静默回落到默认 Referer 填充，服务端的特征校验永远命不中）；带 `no-grpc-header: true`（`Content-Type: application/grpc` 的请求会在 Cloudflare 边缘先被 403、根本到不了 Worker，流式客户端不能发这个头）。
+- Free CPU 保护（可选开，默认关）：部署变量 FREECPU=1 开启后，每条代理连接有一个双向共享预算——字节数 FREECPU_BYTES（默认 33554432＝32 MiB）与数据块数 FREECPU_CHUNKS（默认 4096），任一超限即断开该连接（客户端重连重新计，连接内重试不重置）。覆盖 VLESS/Trojan 的 WebSocket 与 gRPC 上行、共享下行泵、XHTTP 中继；UDP/DNS 转发不在范围内。如实说明：这是流量与次数预算，不承诺免费账号 CPU 绝不超限；开启时大文件下载与长连接会在预算处被切断重连，属预期取舍，两个数值都可按部署调整。机制致谢 byJoey/cfnew（该仓无 LICENSE 文件——只借机制，代码为本项目原创）。
+
+## [integration 3.1.29] - 2026-12-05
+
+### New upstream base (Beta2.1 + Telegram proxy bridge), traffic quota field, tighter chain exit failover
+
+- The vendored edgetunnel base advances from the 2026-10-08 snapshot to upstream b5bcc064 (2026-11-26): the Beta2.1 connection-reuse (xmux) config section (off by default; maxConnections 4, maxConcurrency 0, cMaxReuseTimes 0, hMaxRequestTimes 0, hMaxReusableSecs 3600, hKeepAlivePeriod 0) with its admin-page section, the xPaddingKey format fix, and the Telegram proxy bridge module (WebSocket session bridge: api/v1/session, api/v1/ws, /?bridge, HMAC token check; upstream credits ToiCF/CF-Workers-TGProxy). Existing proxy paths are unchanged.
+- Traffic quota (syncing the standalone converter v1.1.9): both convert forms take an optional traffic amount (e.g. 100G, 1TB, 500M; a bare number is GB, decimal units); it is stored on the short-link record (not part of its identity; re-generating the same content with a new amount updates the stored record) and served subscriptions carry a subscription-userinfo header (upload=0; download=0; total=<bytes>) so clients can display the quota; the long links /sub, /conv and /chain accept ?traffic= too. Unset means no header, exactly as before. Only the total is reported — used traffic is always 0, the converter cannot measure it.
+- Chain exit failover tightened (syncing the standalone converter v1.1.10): in chain configs, url-test / fallback / load-balance groups whose members are all exits now health-check every 15 s with tolerance 50 (was 20 s / 100); entry groups stay at 20 s / 50. Based on AngelaMihomo-side measurements on the official kernel: a black-hole exit took ~35 s to swap out at 20 s/100 and ~21 s at 15 s/50.
+- Data: data/best-cf-tools.json refreshed from upstream (project stars/forks and stats timestamps only).
+- 基线推进：内置 edgetunnel 基线由 2026-10-08 快照进到上游 b5bcc064（2026-11-26）——Beta2.1「连接复用」（xmux）配置段（默认关闭，含后台页对应区块）与 xPaddingKey 格式修复、飞机代理模块（WebSocket 会话桥接 api/v1/session、api/v1/ws、/?bridge，HMAC 令牌校验；上游致谢 ToiCF/CF-Workers-TGProxy）；既有代理路径不变。
+- 流量填写项（同步独立版 v1.1.9）：普通/链式表单在订阅名下方加可选「流量」（如 100G、1TB、500M，不写单位按 GB，十进制）；随短链记录存储（不进 identity 判定，同内容重生成带新值则同步到旧记录），取订阅时响应头带 subscription-userinfo（total=字节数）供客户端显示额度；长链 /sub、/conv、/chain 支持 traffic 参数。不填则不带头、行为与从前一致。只报总量，已用恒为 0（转换器无从统计真实用量）。
+- 链式出口组优选收紧（同步独立版 v1.1.10）：链式配置里成员全为出口的 url-test／故障转移／负载均衡组，检测间隔 20 秒→15 秒、容差 100→50；入口组维持 20 秒／50。依据 AngelaMihomo 侧官方内核实测：黑洞出口在 20 秒/100 下约 35 秒才换点，15 秒/50 下约 21 秒。
+- 数据：data/best-cf-tools.json 按上游刷新（仅星数/forks 与统计时间）。
+
+## [integration 3.1.28] - 2026-11-24
+
+### Convert and IP-filter pages gain the angela-uxui interaction quartet
+
+- The /convert page (syncing the standalone converter v1.1.8) gains four interaction components from the project's own angela-uxui library (Lucian UX/UI Prompt, MIT): copy buttons morph into a drawn check on success (#008); the generate buttons run a two-stage busy → done state with spinner and check (#438); an invalid field is highlighted, shaken and scrolled into focus (#244); and field error states are unified into one red-ring treatment (#434). Presentation layer only — conversion output is unchanged.
+- The /ips-ui page's "Copy all" button gains the same #008 feedback: its copy icon morphs into a drawn check and the button tints green for 1.8 s on a successful copy (the existing toast stays). The admin and login pages already give equivalent toast / error-banner feedback and are unchanged; /socks5-ui already highlights the copied result card in place and shows progress during checks, so it is unchanged too.
+- 转换页与优选页落地自有组件库 angela-uxui 四件（源出 Lucian UX/UI Prompt，MIT）：转换页同步独立版 v1.1.8——复制按钮点击后图标变勾并描画呈现（#008）、生成按钮两段状态忙碌→完成（转圈后变勾，#438）、填错的字段红框高亮＋抖动并自动滚动聚焦（#244）、输入框报错状态统一为同一套红环样式（#434）；只动表现层，转换产物不变。
+- /ips-ui 的「复制全部」按钮补同款 #008 反馈：复制成功后图标变勾、按钮泛绿 1.8 秒（原有 toast 保留）。管理页与登录页已有等效的 toast／错误横幅反馈，不重复造；/socks5-ui 的结果卡复制已有原位高亮、检测中已有进度呈现，同样不动。
+
+## [integration 3.1.27] - 2026-11-23
+
+### Remote-control group gains DIRECT; converter sync batch (standalone v1.1.2–v1.1.6)
+
+- The generated Mihomo/Clash config's "远控工具" selector now offers DIRECT between "默认代理" and "REJECT-DROP" (default unchanged), so Tailscale / AnyDesk / RustDesk class traffic can go direct instead of detouring through a proxy hop where hole-punching fails and falls back to relays. sing-box outputs already offered the direct selector. Same 口径 as AngelaMihomo T289 (HiClash fixedProxies).
+- Chain failover tuning: health-check interval 60s → 20s across skeleton, code-built and text-format groups; entry-group tolerance 100 → 50 (single-hop, low jitter); exit-group tolerance stays 100 (two-hop jitter); skeleton url-test groups gain max-failed-times 3.
+- HTTP(S) proxy endpoint links (bare https://host:port, as handed out by URnetwork-class providers) are now supported end to end: strict endpoint shape in the parser, gather parses before fetching, sing-box emitter and share-link generator handle http nodes; bogus "None"/"null" string credentials are dropped.
+- Paste robustness: a pasted base64 subscription block is classified like fetched content instead of being dropped, and a whole pasted Clash YAML / sing-box JSON document is kept as one input (line-splitting would break its structure).
+- Subscription display names: the convert form takes an optional name; short-link records store it (cleaned: no control characters or quotes, max 80 chars; re-generating the same content with a name updates the stored name) and subscription responses carry both Content-Disposition (filename*=UTF-8) and profile-title headers so clients import with that name; the long links /sub, /conv and /chain accept ?name= too.
+- 「远控工具」组补 DIRECT 直连选项（位于默认代理与 REJECT-DROP 之间，默认仍为默认代理）：Tailscale、AnyDesk、RustDesk 这类流量可直连，不再被迫绕代理一跳、打洞失败退中继；sing-box 输出此前已有直连选项。与 AngelaMihomo T289（HiClash fixedProxies）同一口径。
+- 链式故障切换调参：检测间隔 60 秒统一降到 20 秒（骨架、代码建组、文本格式全覆盖）；入口组容差 100→50（单跳抖动小），出口组保持 100（双跳抖动大）；骨架 url-test 组补 max-failed-times 3。
+- 新增 HTTP(S) 代理端点链接支持（URnetwork 这类服务发放的裸 https://主机:端口）：解析只认严格端点形态，gather 先解析再抓取，sing-box 生成与分享链接补 http 分支，并清掉字符串 "None"/"null" 伪凭据。
+- 粘贴更宽容：整块 base64 订阅内容按抓取订阅同一路径解码分类，不再被丢弃；整块 Clash YAML / sing-box JSON 粘贴时整份作一条输入，不逐行切分（会拆坏文档结构）。
+- 新增「订阅名」：生成表单可填可选订阅名，短链记录存名（入库前清洗：去控制字符与引号、折叠空白、上限 80 字；同内容重生成带名会把名字同步到旧记录），出订阅响应头同时带 Content-Disposition 与 profile-title，客户端导入即以该名命名；长链 /sub、/conv、/chain 支持 name 参数。
+
+## [integration 3.1.26] - 2026-11-17
+
+### Converter: .mrs rule-set behavior mapping fixed (T206)
+
+- Syncing the standalone converter (v1.1.1 / v1.1.2): six rule-providers in the bundled skeleton pointed at files of the wrong class — telegram_ip, twitter_ip, netflix_ip, google_ip and private_ip (declared ipcidr) pointed at geosite files, and cn (declared domain) shared the geoip file with cn_ip — which makes the core reject the whole provider with "invalid behavior". The five IP providers now point at their geoip .mrs files and cn at the new clash/cn-domain.mrs; the rule mirror grows from 76 to 82 files.
+- The rule mirror's store-time validation now also checks class consistency: a clash .mrs whose source class (geosite = domain, geoip = ipcidr) does not match the behavior declared in the skeleton is refused instead of mirrored.
+- Data: best-cf-tools.json refreshed from upstream (star/fork counts only).
+- 修复 .mrs 规则集 behavior 映射交叉（双仓 T206，同步独立版 v1.1.1 / v1.1.2）：骨架中 telegram_ip、twitter_ip、netflix_ip、google_ip、private_ip 五个声明 ipcidr 的 provider 原误指 geosite 文件，cn（声明 domain）原与 cn_ip 共用 geoip 文件，内核会报 invalid behavior 整组拒收；现五个 IP 类改指 geoip 同名 .mrs、cn 改指新增的 clash/cn-domain.mrs，规则镜像由 76 条增至 82 条。
+- 规则镜像存入前新增类别校验：clash .mrs 的来源类别（geosite=domain、geoip=ipcidr）与骨架声明不一致时拒存，不再把错类文件镜像进来。
+- 数据：best-cf-tools.json 按上游刷新（仅星数/forks 变化）。
+
+## [integration 3.1.25] - 2026-11-05
+
+### Short links: every format gets a letter; /c/ adapts to the client
+
+- Syncing the standalone converter (v1.0.1 + v1.1.0): short-link letters now cover all formats — m = Mihomo/Clash, s = sing-box, g = Surge, l = Loon, q = Quantumult X, v = V2Ray — and the converter page lists every format a record can produce instead of one ambiguous row.
+- /c/ is now the adaptive link: it detects the fetching client's User-Agent (only unambiguous clients: sing-box, Surge, Loon, Quantumult X, V2Ray, Clash family) and serves that format, falling back to the format the link was created with; /shorten returns the /c/ link, and the page lists it first as the recommended one. A format a record cannot produce is never silently faked — generation either succeeds in that format or reports an error.
+- 同步独立版 v1.0.1 与 v1.1.0：短链字母补全到全部格式（m/s/g/l/q/v）；/c/ 改为自适应链接，按取订阅客户端的 User-Agent 出对应格式（只认无歧义客户端），认不出回退记录的生成格式；生成结果以「自适应（推荐）」为首行并逐条列出全部格式链接。出不了的格式不静默冒充，只会如实报错。
+
+## [integration 3.1.24] - 2026-11-04
+
+### Converter: the gentler duplicate-suffix prompt arrives
+
+- The bundled converter's short-link flow now matches the standalone converter: when a custom suffix turns out to be one you used before, the page says so ("这个后缀已经有你的一条链接了"), shows a summary of the old link (kind, input count, first source host, creation date), and lets you keep the suffix (updated in place, same address) or pick a new one — instead of the older, blunter overwrite prompt.
+- 内置转换同步独立版的新版重复后缀询问：撞到自己以前用过的后缀时，页面会说明这是你自己的旧链接并附摘要（类型、输入条数、第一条来源主机、生成日期），可选继续用这个后缀（原地更新、地址不变）或换个后缀，取代旧版生硬的覆盖提示。
+- Following the standalone converter, the /convert page's plain form no longer carries the in-form region chip picker; region filtering still works through link parameters and short-link records.
+- 转换页跟随独立版：普通表单去掉地区点选块；地区筛选仍可通过链接参数与短链记录使用。
+
+## [integration 3.1.23] - 2026-11-03
+
+### Extra-region picker folds away
+
+- The settings page's region mode no longer lays out all sixty-plus extra-region chips at once: the picker now sits behind an "其它地区" fold that is collapsed by default, with the selected count shown on the fold header. When saved extra regions exist, the fold opens on load so the current selection is visible.
+- 设置页地区模式的「其它地区」点选区改为折叠式：默认收起，表头显示已选数量；已有保存的其它地区时打开页面自动展开，不藏已选项。
+
+## [integration 3.1.22] - 2026-11-03
+
+### Settings page wears the project colors; credential links masked by default
+
+- The vendored settings and login pages no longer wear the upstream orange/violet brand palette: brand gradients, accents and glows now use this project's teal-to-blue token system, matching the console, filter, converter and checker pages. Functional colors (red danger, amber warning, green success) are unchanged.
+- In the settings page's "Get node links" card, all five link fields (node link, adaptive / Base64 / Clash / sing-box subscriptions) are masked by default — they carry the node UUID and the subscription token — with one "Show links" toggle to reveal them. Copy and QR code read the underlying value and are unaffected.
+- 设置与登录页不再使用上游的橙紫品牌色：品牌渐变、强调色与光晕统一改为本项目的青绿到蓝令牌，与控制台、筛选、转换、检测各页一致；功能色（红危险、黄警告、绿成功）不变。设置页「获取节点链接」卡片的五个链接框（节点链接与自适应、Base64、Clash、sing-box 订阅）默认掩码隐藏（内含节点 UUID 与订阅令牌），一个「显示链接」开关统一展开；复制与二维码读底层真实值、不受影响。
+
+## [integration 3.1.21] - 2026-11-02
+
+### Region groups first; converter upgraded to the full HiClash script design
+
+- Country/region groups now rank at the very front of the proxy-group list (their auto groups are hidden, so the region selectors lead the page), ahead of the exit tier and the default group.
+- The bundled converter's plain mode now follows the HiClash mihomoScript design in full: node-name normalization and info-node filtering, region groups plus rate / home-broadband groups where the node names carry those marks, region selectors offered inside the service groups, and script test parameters for the auto groups.
+- 国家/地区组改排到分组列表最前（自动组隐藏，地区选择组领头）。内置转换器普通模式升级为完整移植 HiClash 脚本设计：节点名标准化与信息节点过滤、地区组之外按名称标记生成倍率/家宽组、地区组进入各分流组、自动组采用脚本测速参数。
+
+## [integration 3.1.20] - 2026-11-02
+
+### Region groups: automatic selection by default
+
+- In plain conversions, each country/region select group now lists its "<region>-自动选择" url-test group first, so a region group defaults to automatic fastest-node selection instead of pinning its first node. Manual node choice stays one tap away in the same group.
+- 国家/地区选择组的默认项改为本地区的「<地区>-自动选择」测速组（排在成员列表第一位），默认自动选最快节点；手动指定节点仍在同组内可选。
+
+## [integration 3.1.19] - 2026-11-02
+
+### Plain conversion: no chain marks, automatic region groups
+
+- Plain (non-chain) conversions no longer carry chain branding: the exit tier group is renamed from "⛓ 出口优选" to "出口优选" (it was identical to a chain exit group despite no dialer-proxy anywhere). Chain conversions keep the ⛓ names.
+- Automatic country/region groups now follow the HiClash mihomoScript design (211 region definitions): every region that actually has nodes gets a "<region>-自动选择" url-test group plus a "<region>" select group holding the nodes and its auto group; unmatched nodes collect into "其他节点"; airport notice nodes (remaining traffic / expiry etc.) never prove a region. Region groups lead the 默认代理 group.
+- 普通转换不再带链式标记：出口层组名由「⛓ 出口优选」改为「出口优选」（链式转换保持不变）。新增按 HiClash 脚本设计的自动国家/地区组（211 个地区定义）：有节点的地区生成「<地区>-自动选择」测速组 +「<地区>」选择组，未匹配节点归「其他节点」，机场公告类节点不算地区证据；地区组排在默认代理最前。
+
+## [integration 3.1.18] - 2026-11-02
+
+### Convert page: one centered column
+
+- The restore-short-link card no longer floats in a side column next to the form (which left the rest of the right side empty and the page lopsided). The page is a single centered column now, and the restore card is a slim strip under the title: label, input and button on one line.
+- 转换页改回单一居中列：恢复短链卡片不再悬在表单右侧（右侧其余空间全空、画面失衡），改为标题下方一条细横条，标题、输入框、按钮一行排齐。
+
+## [integration 3.1.17] - 2026-11-02
+
+### Proxy checker page: what it does, and how, up front
+
+- The /socks5-ui checker page opens with a headline strip stating its job (paste a proxy, learn whether it works and where it exits) and a three-step guide, plus a pointer to the one-click check for this deployment's configured SOCKS5 reverse proxy.
+- SOCKS5 检测页顶部加功能横幅：一句话说清用途（粘贴代理即知能不能用、出口在哪里），三步指引（粘贴代理 → 开始检测 → 看有效状态与出口），并提示本部署已配置的反代可用顶部按钮一键检测。
+
+## [integration 3.1.16] - 2026-11-02
+
+### Convert page: centered hero title
+
+- The /convert page title is now a centered hero: an eyebrow badge, a large gradient title and the subtitle centered under it, with a gradient accent bar — matching the page's teal-to-blue button gradient.
+- /convert 页标题改居中主视觉：上方小徽标、大号渐变标题、副标题居中，下方一条渐变 accent 线，与页面按钮的青蓝渐变统一。
+
+## [integration 3.1.15] - 2026-11-02
+
+### Filter page workbench: actually fit the frame
+
+- Fix for 3.1.14: the two panes rendered side by side but sized to their content (the picker ran past the bottom of the screen and the page scrolled). The workbench grid now stretches both panes to equal height inside the viewport; the region list scrolls inside its own pane and the result box fills its pane.
+- 修正 3.1.14：双栏虽已并排，但高度按内容撑开（左栏溢出屏幕、页面要滚动）。现工作台网格把两栏拉齐到同一高度并锁在视口内；地区列表在左栏内部滚动，结果框填满右栏。
+
+## [integration 3.1.14] - 2026-11-02
+
+### Filter page: two-pane workbench, both panes in one frame
+
+- The region filter page is a left/right workbench again, done right this time: region picker on the left, results on the right, both fully visible in the same viewport with no page scrolling (each pane scrolls internally only if it must). Picking regions on the left updates the results on the right in place. Narrow screens stack vertically as before.
+- 地区筛选页改为左右双栏同框工作台：左边选地区、右边看结果，两部分在同一屏内完整可见、页面本身不滚动（内容超高时只在栏内滚动）；左侧点选，右侧结果当场更新。窄屏仍自动堆叠为单列。
+
+## [integration 3.1.13] - 2026-11-02
+
+### Filter page: what it does, and how, up front
+
+- The region filter page opens with a headline strip stating its job (pick Cloudflare preferred IPs by country/region, ready to import) and a three-step guide: select region cards → nodes extract automatically → copy all or use the API link. The results header also prompts the first step instead of an English "waiting" string.
+- 地区筛选页顶部加功能横幅：一句话说清用途（按国家/地区挑 Cloudflare 优选 IP、生成可直接导入的节点列表），加三步指引（点选地区卡片 → 自动提取 → 复制全部或用 API 地址）；结果区标题也改为中文第一步提示，不再是英文 WAITING。
+
+## [integration 3.1.12] - 2026-11-02
+
+### Filter page: format buttons side by side
+
+- The two extract-format buttons above the results now sit side by side (their two-column layout no longer depends on a runtime-generated utility class).
+- 结果区上方的两个格式按钮改回并排（双列布局不再依赖运行时生成的工具类）。
+
+## [integration 3.1.11] - 2026-11-02
+
+### Filter page: horizontal layout, results follow selection
+
+- The region filter tool page (/ips-ui) lays its region cards out in a full-width horizontal wrap instead of a narrow scrolling column, with results below. Selecting or clearing regions now extracts automatically (default format: edgetunnel) — no separate button hunt; the two format buttons sit directly above the results and re-run in their format when clicked.
+- 地区筛选工具页（/ips-ui）地区卡片改全宽横排（不再是窄列滚动），结果区在下方。选中/取消地区后自动提取（默认 edgetunnel 格式），不用再找按钮；两个格式按钮移到结果区正上方，点击即切换格式重新提取。
+
+## [integration 3.1.10] - 2026-11-02
+
+### Convert page: region filter moves into the form
+
+- Removed the separate "filter by country" strip that sat on top of the /convert page — it duplicated the converter below it and left people guessing which one to use. Region filtering now lives inside the plain-conversion form itself: a row of region chips (optional; nothing selected = keep everything), honored by the generated short links and restored with them.
+- 撤掉转换页顶部外挂的「按国家筛选转换」条——它与下方转换器重复、让人不知道用哪个。地区筛选融进普通转换表单自身：一排地区点选（可选，不选 = 全部保留），生成的短链会带上筛选、恢复短链时一并还原。
+
+## [integration 3.1.9] - 2026-11-02
+
+### Region chips + filter-page selection highlight
+
+- The extra-regions dropdown becomes a horizontal wrap of toggle chips (code + name): click to add, click again to remove; selected chips stay highlighted and stay in sync with the text field.
+- 其他地区改为横排点选条（代码+中文名）：点一下添加、再点取消，选中的持续高亮，并与输入框双向同步。
+- The region filter tool page (/ips-ui): selected region cards now actually highlight (teal border, tint and a check mark) — the active style was losing the cascade to the dark-theme overrides.
+- 地区筛选工具页（/ips-ui）：地区卡片选中后真正高亮（青色边框、底色和对勾）——此前选中样式被深色主题覆盖规则压住，点了看不出变化。
+
+## [integration 3.1.8] - 2026-11-02
+
+### Region picker: full country list
+
+- The region filter gains a dropdown listing every available country/region (names included); picking one appends it to the extra-regions field, so nobody has to memorize or type region codes. The free-text field stays for manual edits.
+- 地区筛选新增「全部国家/地区」下拉（带中文名），点选即追加到其它地区框，不用再背代码手打；自由输入框保留，可手动改。
+
+## [integration 3.1.7] - 2026-11-02
+
+### Own version identity; quieter logs
+
+- The version badge, the update check and the version dialog now use this project's own integration version (e.g. 整合版 3.1.7) instead of the upstream core's timestamp version — the admin no longer tracks upstream releases. (The core version number still exists internally where upstream feature gating depends on it.)
+- 版本徽章、更新检查与版本弹窗改用本项目自己的整合版号（如 整合版 3.1.7），不再显示上游内核的时间戳版本号、不跟随上游更新。（内核版本号仅在上游功能门控依赖处内部保留。）
+- Subscription fetches now get the same 30-minute log de-duplication as every other event type, cutting KV write volume without hiding new visitors (Telegram notifications are unchanged).
+- 「获取订阅」日志与其它类型一样做 30 分钟去重，大幅减少 KV 写入；新访客仍会立即记录，Telegram 通知不变。
+
+## [integration 3.1.6] - 2026-11-02
+
+### Log redaction
+
+- Request URLs written to the operation log (and mirrored into Telegram log notifications) are redacted first: the values of `token`, `url`, `entry` and `exit` query parameters are replaced with `***`, so subscription tokens and source-subscription URLs never land in stored logs in plaintext. Log type, IP, region, ASN, UA and time are unchanged.
+- 写入操作日志（并同步到 Telegram 日志通知）的请求 URL 先脱敏：`token`、`url`、`entry`、`exit` 参数值一律替换为 `***`，订阅 token 与源订阅地址不再以明文落进日志。日志的类型、IP、地区、ASN、UA、时间保持不变。
+
+## [integration 3.1.5] - 2026-11-02
+
+### Integrated tools in the header
+
+- The integrated tools get their own row under the header: 订阅转换 (converter page), 地区优选 (region IP picker) and SOCKS5 检测 (checker), opening in a new tab so the settings page is never lost.
+- 整合工具在页眉下方独占一行：订阅转换、地区优选、SOCKS5 检测，新标签页打开，不丢设置页状态。
+
+## [integration 3.1.4] - 2026-11-02
+
+### Built-in conversion backend: verifiable, and selectable again
+
+- The subscription-backend dialog treated the built-in entry (empty address) as "no address entered", so it could never pass the availability check — and once an external backend had been confirmed, there was no way back to the built-in default. The built-in entry now runs a real probe (it converts a sample node through the integrated converter) and can be confirmed like any other backend.
+- 订阅转换后端弹窗此前把内置转换（地址为空）当成"未输入地址"，永远过不了可用性验证——选过外部后端后也就再切不回默认。现在内置项会做真实实测（用示例节点跑一遍内置转换），验证通过后可像其它后端一样确认切回。
+
+## [integration 3.1.3] - 2026-11-02
+
+### Chain entry field removed from the conversion module
+
+- The chain-entry field added to the subscription-conversion module in 3.1.0 is removed again: a bare link box with no guidance was not usable — chaining belongs to the guided converter page (`/convert`), and the conversion module returns to the upstream field set. (The module's save still preserves config keys it does not know.)
+- 撤下 3.1.0 在订阅转换模块里加的链式入口字段：一个没有引导的裸链接框并不好用——链式转换归引导式的转换页（/convert），转换模块恢复上游原有字段集。（该模块保存时保留不认识的配置键这一修复保留。）
+
+## [integration 3.1.2] - 2026-11-02
+
+### Mode presentation no longer overrides the user
+
+- With a saved region selection, the preferred-subscription module presented region mode on every mode recalculation — including when the user explicitly picked Custom, which snapped straight back to region mode and made Custom unreachable. The saved-state presentation now happens once at load; afterwards the mode selector is entirely the user's.
+- 修复优选模式被锁死的问题：存有地区筛选时，模块在每次重算时都强制呈现地区模式，用户手动选「自定义订阅」会被立刻弹回，自定义模式实际不可达。现在仅在页面打开时按已存状态呈现一次，之后模式完全由用户切换。
+
+## [integration 3.1.1] - 2026-11-02
+
+### Chain field layout fix
+
+- The chain-entry field in the subscription-conversion module rendered squeezed into columns (its wrapper inherited a flex row). It now uses the module's standard label + control row, with the hint and the fill/clear actions stacked below at full width — the same arrangement as the module's other fields.
+- 修复订阅转换模块里链式入口字段的排版：此前它被挤成多列，现改为与模块其它字段一致的标准行（标签 + 输入框），说明与填入/清空操作在下方整宽排列。
+
+## [integration 3.1.0] - 2026-11-02
+
+### Fused, not spliced: additions become the base features' own forms
+
+- The runtime-injected modules are gone. Region filtering is now a fourth mode of the preferred-subscription module itself — alongside generator / random / custom — rendered in the module's own controls, saved through the module's own Save button, and persisted in the config (`优选订阅生成.本地IP库.地区筛选`). Fresh installs start in this mode (JP-HK-SG-US, up to 10 nodes per region).
+- 运行时注入的模块全部退役。按地区筛选成为优选订阅生成模块自身的第四种模式（与生成器/随机/自定义并列），用模块自己的控件呈现、走模块自己的保存通道、存进配置（优选订阅生成.本地IP库.地区筛选）；新部署开箱即在此模式（JP-HK-SG-US、每地区最多 10 个）。
+- The chain entry is now a plain field inside the subscription-conversion module, saved by that module's own Save button. The module's save also no longer discards config keys it does not know — it used to rebuild the object and silently drop the chain entry and the built-in-converter flag.
+- 链式入口成为订阅转换模块里的一个普通字段，由该模块自己的「保存」落盘；同时修复该模块保存时会重建配置对象、把链式入口与内置转换标记等不认识的键悄悄丢弃的问题。
+- On a fresh install, the admin's preferred-IP list now reports the filter entry the subscription actually uses, instead of a random-IP list; the built-in converter is labelled as the default conversion, with external backends kept as an alternative.
+- 新部署下，后台优选列表如实显示订阅实际使用的筛选条目，不再显示一串随机 IP；内置转换标注为默认转换方式，外部后端保留为备选。
+
+## [integration 3.0.0] - 2026-11-01
+
+### Admin UI returns to the upstream layout, with this project's features fused in
+
+- The admin and login pages are once again the upstream EDT-Pages pages (vendored into the Worker, still fully self-hosted — nothing is fetched from the Pages site at runtime), so upstream users keep their exact operating habits. No upstream feature was removed.
+- 管理与登录页恢复为上游 EDT-Pages 页面（内嵌进 Worker，依然完全自托管，运行时不从 Pages 站点抓取），上游用户的操作习惯原样保留，上游功能一个未删。
+- This project's features are fused in as native modules of the same page: a Chain module next to the converter settings, a region picker inside the preferred-subscription module (tick regions instead of collecting addresses), a tools module linking the region filter / proxy checker / chain converter pages, and the built-in converter offered as the first backend option. Data and update endpoints point at this repository's self-hosted copies.
+- 本项目功能以同页原生模块的形式融合：订阅转换旁的链式代理模块、优选订阅生成内的地区勾选（勾地区代替收集地址）、整合工具模块（地区筛选/代理检测/链式转换入口），内置转换列为后端第一选项；数据与更新端点指向本仓库的自托管副本。
+
+## [integration 2.6.0] - 2026-11-01
+
+### Written for first-time deployers
+
+- The overview gains a dismissible four-step first-run guide (pick regions, copy the subscription link, import it into a client, explore the advanced pages later), and the README gains a matching Quick start section.
+- 概览页新增可关闭的四步上手清单（选地区、复制订阅链接、导入客户端、再探索进阶页），README 同步新增「快速开始」一节。
+- The chain panel now speaks in plain deployer terms: the normal case (an external entry from another airport or deployment) comes first, filling in this deployment's own nodes is labelled by its actual effect (the landing does not change), and insider shorthand like the coined term for the probed candidate pool was replaced with plain wording across the console.
+- 链式面板改用普通部署者的话术：外部入口这一常规用法在前，填入本部署自身节点时如实标注其实际效果（落地不变）；全控制台清掉自造黑话（如候选池的简称），换成 plain 说法。
+
+## [integration 2.5.0] - 2026-11-01
+
+### Settings reorganized around tasks; chain gets its own panel
+
+- The settings page no longer mirrors the raw config schema: every group opens with a plain-language summary of what it is for, the reverse-proxy group is split into its two alternative modes plus a templates area, and the converter's external-backend field disables itself while the built-in converter is on.
+- 设置页不再照搬配置结构：每个分组开头有一句人话说明；反代组按两种方式分区、路径模板单列；启用内置转换时，外部 SUBAPI 字段自动禁用。
+- The chain entry moved out of the converter form into a dedicated Chain panel on the subscription page: it draws the entry-to-exit path, shows the current entry state (including an honest self-chain label when the entry is this deployment's own snapshot), and offers replace / refresh-snapshot / clear actions.
+- 链式入口从订阅转换表单里拆出，成为订阅页的独立「链式代理」面板：画清入口到出口的路径，显示当前入口状态（入口是本部署自身快照时会如实标注「自链」），提供更换、刷新快照、清空三个操作。
+
+## [integration 2.4.0] - 2026-11-01
+
+### Guidance everywhere and upstream-parity details
+
+- Every settings field now carries a one-line explanation, every section opens with a guidance line, and key selects annotate their options (ECH DNS providers, ECH-capable fingerprints, transport use cases).
+- 每个设置字段都带一行说明，每个分区顶部有一句引导语，关键下拉的选项带注释（ECH DNS 服务商、支持 ECH 的指纹、传输协议适用场景）。
+- ECH linkage: choosing a domestic DoH preset automatically pairs the ECH SNI with cloudflare-ech.com.
+- ECH 联动：选用国内 DoH 预设时，ECH 解析域名自动配为 cloudflare-ech.com。
+- The settings save button stays disabled until something actually changes; the Cloudflare usage group gained a verify button that checks the credentials currently typed, without saving first.
+- 设置保存按钮在没有改动时保持禁用；Cloudflare 用量组新增「验证凭据并查询用量」，用当前填写的值直接验证，无需先保存。
+- Network module: the walled-egress card can switch between X.com and ChatGPT, and clicking an IP opens a detail view (location, provider, ASN, timezone).
+- 网络模块：墙外测试卡可在 X.com 与 ChatGPT 之间切换来源；点击 IP 可打开详情（地区、运营商、ASN、时区）。
+- The update panel displays the changelog inline; the operation log gained a time column; an overview banner warns when the current domain is not in the host list.
+- 更新面板可直接在页内查看更新日志；操作日志补上时间列；当前域名不在主机列表中时，概览会出现提醒横幅。
+
+## [integration 2.3.0] - 2026-11-01
+
+### Collapsible panels, per-format subscription links, network module
+
+- Every panel in the console can be collapsed with the chevron at its top-right corner; the state is remembered per panel.
+- 管理台所有面板都可用右上角箭头折叠，折叠状态按面板记忆。
+- The subscription section lists one link per format - adaptive, Base64, Clash, sing-box, Surge, Loon, Quantumult X - each masked by default with show / copy / QR actions.
+- 订阅区按格式逐行列出链接：自适应、Base64、Clash、sing-box、Surge、Loon、Quantumult X，默认打码，各带显示 / 复制 / 二维码。
+- New Current Network module on the overview: four egress checks (domestic, international, Cloudflare via this deployment's own endpoint, and a walled-site probe) plus an eight-site latency grid; IPs are masked by default and revealed per card on click.
+- 概览新增「当前网络信息」模块：四路出口检测（国内、国外、Cloudflare 本部署回显、墙外）加八站延迟栅格；IP 默认脱敏，点击卡片才显示真实值。
+
+## [integration 2.2.3] - 2026-11-01
+
+### Reset and update, in this project's own image — plus more convenience
+
+- The two upstream facilities left unrestored in 2.2.2 return as this project's own versions. **Reset**: the Advanced page gains a danger zone that restores the runtime's factory defaults — but keeps the deployment's identity (UUID, hosts, subscription token), any Telegram/Cloudflare credentials, the chain entry, and the random-IP-off baseline; before resetting it downloads a backup of the current config and keeps a browser-local copy, so **恢复上次备份 (restore backup)** undoes a reset in one click. **Updates**: the overview gains a version panel that checks this repository's CHANGELOG for the latest integration version and links to the changelog and the repo — no upstream addresses involved.
+- 2.2.2 里没补的两项（重置配置、更新面板）以自有版本回归：重置保留身份、凭据与链式入口，执行前下载备份且可一键撤销；更新面板查本仓库的 CHANGELOG 判断是否有新版本。
+- Settings gains a **simple mode** (常用分组 only — the advanced groups hide), the gRPC UserAgent field gains a "fill with the current browser UA" button, the security self-check adds a built-in-conversion item, and the log view gains a text filter.
+- 设置加简洁模式；gRPC UserAgent 可一键填入当前浏览器 UA；安全自检加「订阅转换走内置」一项；日志加过滤框。
+
+## [integration 2.2.2] - 2026-11-01
+
+### Console convenience restored to upstream parity
+
+- A field-by-field comparison against the upstream admin found places where the self-built console had quietly simplified the original controls. All fixed-value settings are dropdowns again — transport protocol, ALPN, fingerprint, gRPC mode, Shadowsocks cipher, and the preferred-IP port (random = -1, or a common TLS port). No capability was dropped in the restyle; these are restorations, verified one by one.
+- 对照上游原版逐项核查后，把自研管理台里被简化掉的操作便利全部补回：传输协议、ALPN、指纹、gRPC 模式、Shadowsocks 加密方式、指定端口都改回下拉选择。
+- ECH DNS / SNI are preset pickers with a custom-value escape hatch; the converter's SUBAPI and config URL fields offer the preset lists from this repository's own `data/` files; the reverse-proxy section gains the path-template library (whole template sets applied in one pick). Three settings the form was missing entirely — aggregated subscription, the SOCKS5 account protocol, and the chain entry — are editable now.
+- ECH 改预设下拉加自定义；订阅转换的后端与配置地址可从本仓库数据文件的预设中选；反代加路径模板库整套套用；补回汇聚订阅、SOCKS5 账号协议、链式入口三个设置项。
+- Subscription and node links get QR-code buttons (generated offline in the page with the vendored qrcode-generator library, MIT). The overview adds a security self-check strip, and the log view shows all records.
+- 订阅与节点链接加二维码（页面内离线生成）；概览加安全自检；日志显示全部记录。
+
+## [integration 2.2.1] - 2026-11-01
+
+### Privacy: the hostname is masked too
+
+- The console overview no longer prints the deployment hostname in plain text: it is masked by default (`••••••••.cc`) with show/copy actions, like the credentials around it. The subscription and node link masks were tightened at the same time — they now keep only the URL scheme and the last four characters.
+- 管理台概览的主机名改为默认打码（只留顶级后缀，带显示/复制），订阅与节点链接的打码同步收紧为只留协议头与末四位。
+
+## [integration 2.2] - 2026-11-01
+
+### The admin is ours now — pages replaced, not re-skinned
+
+- The admin console and login page are **this project's own pages**, served by the deployment itself: a left-rail console (Overview / Subscription / Region Filter / Tools / Settings / Advanced / Logs) and a split-wall login page. The upstream page proxy — and the theme-injection layer that re-skinned it — are gone entirely; no user-facing page is fetched from any external page service (the not-configured notice pages are self-served too). Login, logout, config editing (form + raw JSON), region editing, ADD.txt editing and the log view all run against the same admin APIs as before.
+- The three tool pages got **structural** layouts of their own, not new colors: the IP filter is now a two-pane workbench (a scrollable region rail beside the results pane), the proxy checker a single-column workspace with its summary as a top strip and the ambient layers removed, the converter a two-column form with the short-link restore card as a right rail.
+- Subscription and node links in the console are masked by default; the overview shows only the last four characters of the UUID.
+- 管理台与登录页改为本项目自研页面、由部署自身下发（左侧栏七区管理台 + 分栏品牌墙登录页），上游页面代理与注入换肤层整体移除，无任何用户可见页面再从外部页面服务抓取（未配置提示页也自带）；登录、退出、配置编辑（表单 + 原始 JSON）、地区编辑、ADD.txt 编辑与日志查看沿用原有后台接口。三个工具页做骨架级重排：筛选页双栏工作台（可滚动地区栏 + 结果区）、检测页单列工作区加顶部状态条并去除氛围层、转换页双列表单加恢复右轨。订阅与节点链接默认打码，概览中的 UUID 只显示末四位。
+
+## [integration 2.1] - 2026-11-01
+
+### One visual identity, clearly this project's own
+
+- The project's own design language (see DESIGN.md: near-black teal canvas, four-step surfaces, hairline borders, one teal→blue accent) now covers **every page** — admin, login, the IP filter, the proxy checker and the converter — and is on by default (`?design=0` opts out). The upstream orange brand gradient is gone everywhere, including the login emblem and embedded tool views; light mode maps the same hierarchy. Side-by-side with upstream, the pages are unmistakably different products.
+- The filter page no longer loads anything from a CDN: its styles are precompiled and inlined at build time, icons are inline SVG, fonts use system stacks. The checker page draws country flags as emoji (no third-party flag-image service) and uses system font stacks too. The admin page's data fetches no longer route through third-party GitHub mirror domains, its preferred-IP API example points at the deployment's own `/ips` endpoint, and the embedded optimizer view is titled by function.
+- The README credits section now lists everything the project integrates, embeds or calls — source projects, the admin-page project, the IP dataset, VPNGate, the proxy-check service, UsagePanel, ACL4SSR, the rule-set providers (MetaCubeX, SagerNet) and the vendored libraries (js-yaml, Leaflet/OpenStreetMap, Lucide, Tailwind CSS).
+- 全站视觉统一为本项目设计语言并与上游明显区分（橙色品牌渐变全量清零、浅色模式同映射、设计层默认开启）；筛选页零 CDN（样式预编译内嵌、图标内联、系统字体），检测页国旗改 emoji、字体本地化；后台数据路径改直连、示例改指本部署 /ips 接口；README 鸣谢按「引用必致谢」补齐全部来源。
+
+## [integration 2.0] - 2026-11-01
+
+### All six formats are native now — zero external dependencies
+
+- The integrated converter renders **all six** target formats in-process: Clash / Mihomo, sing-box, and now **V2Ray, Surge, Loon and Quantumult X natively** (1.7–1.11 relayed the last four to an external subconverter). The `EXTERNAL_SUBCONVERTER_URL` passthrough is removed entirely — nothing in the conversion path leaves the deployment, and the admin note by the 订阅转换后端 field says so. Chaining is available in every format that can express it: Surge via `underlying-proxy`, Loon via its `[Proxy Chain]` section, Quantumult X via `via-server`; V2Ray degrades to a plain link collection (the format has no policy groups). Quantumult X output uses the client's real section names (`[server_local]` / `[policy]`). Short links, the `/conv` / `/chain` / `/sub?url=` endpoints and region filtering (`regions=`) work for all six targets.
+- Honest limits, set by client capability: Surge has no VLESS or TUIC — such nodes are skipped, and if nothing renderable remains the converter answers an explicit error instead of an empty shell (through edgetunnel's `/sub` bridge this surfaces as a clear 422 explanation, never a garbage fetch). gRPC transport is not rendered for Surge / Loon / Quantumult X. The full protocol × format matrix and the per-format chain notes live in the converter project's `NATIVE_FORMATS_REPORT.md`. Quantumult X chain (`via-server`) follows the community-documented syntax and is flagged there for real-client verification.
+- Per the project's structure rule, the converter-core upgrade landed in the source project first (dukangalex/subscription-chain-converter-cf) and was then re-vendored into this build.
+- 六种格式全部原生、零外部依赖：转换核心现在在进程内直接生成全部六种格式（V2Ray / Surge / Loon / Quantumult X 不再透传外部 subconverter，透传通道整体移除）；链式在各格式按其原生机制实现（Surge 的 underlying-proxy、Loon 的 [Proxy Chain] 段、Quantumult X 的 via-server；V2Ray 无策略组概念，退化为链接集合）。诚实边界：Surge 无 VLESS/TUIC（跳过，无可渲染节点时明确报错、/sub 桥接返回 422 说明，绝不输出空壳或乱抓）；grpc 传输在 Surge/Loon/QuanX 不渲染；协议×格式完整矩阵见转换器项目的 NATIVE_FORMATS_REPORT.md（其中 QuanX 的 via-server 为社区语法、标注待真机验证）。核心升级先落转换器原项目、再按结构规矩收进整合版。
+
+## [integration 1.11] - 2026-11-01
+
+### Contact information on every product surface
+
+- Standing rule set by the project owner (2026-11-01): every shipped product surface must carry contact information — the project repository and the official channel — so users can find the source and report problems. First catch-up under the rule: the `/convert` page previously contained no links at all; its injected page script now appends a contact footer （项目仓库 GitHub · 交流频道 Telegram) pointing at the same destinations as the admin footer (1.8). A regression test asserts both links are present in the served page.
+- 成品必带联系方式（项目定版）：/convert 页此前零链接，现由注入脚本在页脚补齐联系方式——项目仓库与官方频道，与后台页脚（1.8）同一指向；回归测试已断言两条链接存在于下发页面中。
+
+## [integration 1.10] - 2026-11-01
+
+### Everything points home
+
+- **The admin page now references only this project**: the version check (`WORKER_VERSION_SOURCE_URL`), the changelog (`CHANGELOG_RAW_URL`) and the Pages package download (`PAGES_ZIP_DOWNLOAD_URL`) were rewritten at serve time to this repository; the footer's social links were already switched in 1.8. The runtime data files the page used to fetch from the upstream author's personal repository — `SUBCONFIG.json`, `SUBAPI.json`, `json/edt-path-config.json`, `json/best-cf-tools.json`, `CF-CIDR.txt` — are vendored under `data/` in this repository and the page fetches them from here. The IP-info lookup the page used to send to the upstream author's API is answered by the deployment itself (`GET /api/ipinfo`, admin-gated, same field shape). The ADD.txt help example for a hosted subscription generator now shows this project's built-in `ipf://` entry instead. The subscription-conversion backend placeholder no longer advertises the upstream public backend.
+- Deliberately **not** rewritten: live third-party services the admin features call (the proxy-IP check service and its CF list endpoints, the public SSTP pool list), the GitHub fetch mirrors (transport only), the proxy core's built-in default reverse-proxy service domain (a functional default, overridable via PROXYIP), and attribution/thanks links. None of them is this deployment's home, backend, or update source anymore.
+- 全部指向本项目：后台的版本检查、更新日志、程序包下载在下发时改指本仓库（页脚已在 1.8 更换）；页面原先从上游作者个人仓库取的五个运行时数据文件（SUBCONFIG、SUBAPI、路径模板、工具清单、CF-CIDR）已收进本仓库 data/ 目录并改从这里取；IP 信息查询改由本部署自建的 /api/ipinfo 回答（登录把关、字段一致）；优选案例里的托管生成器示例换成本项目内置 ipf:// 条目；订阅转换后端占位提示不再出现上游公共后端。未改的只剩：后台功能实际调用的第三方在线服务（PROXYIP 检测与其 CF 列表、SSTP 公开池）、GitHub 拉取镜像（仅传输）、代理核心的默认反代服务域名（功能性默认，可由 PROXYIP 覆盖）与致谢链接——它们都不再是本部署的归属、后端或更新来源。
+
+## [integration 1.9] - 2026-11-01
+
+### One whole: the modules now work for each other
+
+- **The checker serves this deployment**: the `/socks5-ui` page gains a 🔗 本部署一体化 panel — `/socks5/self-nodes` lists the nodes the current subscription actually contains (the living pool's real expansion) with each node's latest probe status/latency from the health registry, and `/socks5/check-config` verifies the admin-configured SOCKS5 upstream with the check engine (the account is used server-side only; responses show host:port, never credentials). Both endpoints sit behind the same admin login as the checker itself.
+- **The filter joins conversion**: `/conv`, `/chain` and `/sub?url=` accept `regions=JP-HK` — converted output keeps only nodes from those regions. Detection order: flag emoji / localized name / country code in the node name, then a reverse lookup of IP hosts in the filter's own dataset; nodes whose region cannot be determined are kept, never silently dropped. The `/convert` page gains a matching 🌏 按国家筛选转换 bar. (Short links and the external-passthrough formats are unchanged.)
+- **Shared status**: the admin 🧰 整合工具 card now shows the shared pool's vitality (candidates / confirmed alive / dropped dead) — one pool, four modules.
+- 融为一体：检测页新增 🔗 本部署一体化面板——/socks5/self-nodes 列出当前订阅实际包含的节点（活池真实展开）及各自健康档案中的最近探测状态与延迟；/socks5/check-config 用检测引擎验证后台已配置的 SOCKS5 反代（账号仅服务端使用，响应只出现主机:端口、绝不带凭据），两接口与检测页同一登录把关。转换接口 /conv、/chain、/sub?url= 新增 regions 参数，转换任何订阅都能按国家筛选（判定顺序：名称旗帜/中文名/国家码 → IP 数据集反查；判不出的保留不丢）。/convert 页加同款筛选条；后台工具卡显示四模块共用的节点池活性。
+
+## [integration 1.8] - 2026-11-01
+
+### Built-in converter is the default; project identity in the admin page
+
+- **The integrated converter is now the default, visibly**: the shipped default for 订阅转换配置.SUBAPI is empty, and empty means "use this project's built-in converter" — Clash / sing-box are generated in-process (chain included), V2Ray / Surge / Loon / Quantumult X go through the converter interface's `EXTERNAL_SUBCONVERTER_URL` passthrough. Upstream's public backend is no longer the default for new deployments (existing deployments keep their saved config). If neither a passthrough nor a backend is configured, non-native formats answer a clear 501 instead of fetching a meaningless relative URL. Passthrough requests forward edgetunnel's full parameter set (config template, emoji, udp, sort, …), which the backend's output depends on.
+- **Admin page entry points**: a 🧰 整合工具 card at the top of the settings area links all three integrated modules （国家优选筛选 / 代理检测 / 订阅转换）; the 订阅转换后端 field carries a placeholder and a note explaining the built-in default; the page footer's social links now point to this project (GitHub repository and the author's channel) instead of upstream's.
+- 订阅转换默认即内置并明示：新装默认 SUBAPI 为空，空即用本项目内置转换（Clash/sing-box 原生含链式，其余四格式经 EXTERNAL_SUBCONVERTER_URL 透传），不再默认走上游公共后端（已保存配置的部署不受影响）；无任何外部后端时非原生格式明确返回 501 说明；透传会转发 edgetunnel 的完整参数集（config 模板等，后端产出依赖它们）。后台设置区顶部新增 🧰 整合工具卡（三个整合模块一级入口），「订阅转换后端」输入框加内置默认说明，页脚社交链接改指本项目（仓库与作者频道）。
+
+## [integration 1.7] - 2026-10-31
+
+### Integrated subscription converter (subscription-chain-converter-cf)
+
+- The chain-proxy subscription converter joins the same deployment as its subscription conversion interface, so all six target formats are covered:
+  - **Clash / Mihomo and sing-box are generated natively in-process** (plain and chained: entry/exit auto-select groups, `dialer-proxy` / `detour` chaining, official rule skeletons) — no external service involved.
+  - **V2Ray / Surge / Loon / Quantumult X** are relayed to an external subconverter you configure via the `EXTERNAL_SUBCONVERTER_URL` Worker variable — the same architecture the standalone converter uses; without it those targets return a clear 501 explanation instead of failing silently.
+- edgetunnel's own `/sub` conversion now prefers the built-in converter for Clash / sing-box: automatic when no `SUBAPI` is configured, forced with `订阅转换配置.内置转换: true`. Set `订阅转换配置.链式入口` to an entry subscription (URL or `|`-separated node links) and converted subscriptions come out chained. When an external `SUBAPI` is configured and built-in is not forced, behavior is unchanged; any built-in failure falls back to the external backend.
+- The converter's own surface is included: page at `/convert`, `POST /shorten` + `/m|s|c/<code>` short links (KV only, no D1/R2 needed), `/api/link/<code>`, direct `/conv`, `/chain` and `/sub?url=` endpoints.
+- Rule files are mirrored **lazily** into the existing KV: generated configs reference `<your-domain>/rules/<dst>`, each file is fetched from its official source on first use, validated and cached; `POST /rules-refresh` (admin) warms the whole mirror, `GET /rules-status` (admin) reports the last refresh.
+- 订阅转换器融入同一部署，成为本项目的订阅转换接口，六种目标格式齐全：Clash/Mihomo 与 sing-box 由内置核心原生生成（含链式：入口/出口优选组 + dialer-proxy/detour），不依赖任何外部服务；V2Ray/Surge/Loon/Quantumult X 经可配置的外部转换接口透传（变量 EXTERNAL_SUBCONVERTER_URL，与原版转换器同一架构），未配置时明确返回 501 说明。edgetunnel 自身 /sub 的转换优先走内置（未配 SUBAPI 时自动启用，或以「订阅转换配置.内置转换: true」强制）；配置「订阅转换配置.链式入口」后，转换结果自动带链。短链（仅用 KV）、/convert 页面、/conv /chain /sub?url= 直出接口一并保留；规则文件按需懒镜像进既有 KV，首次使用时从官方源拉取校验后缓存。
+
+## [integration 1.6] - 2026-10-31
+
+### Integrated proxy checker (CF-Workers-CheckSocks5)
+
+- The proxy availability checker joins the same deployment: page at `/socks5-ui`, APIs under `/socks5/*` (`check`, `resolve`, `resolve-batch`, `locations`, `ip.json`) — SOCKS5 / HTTP / HTTPS / TURN / SSTP single & batch checks with exit-IP details.
+- Upstream ships **without any authentication**; in this integration every checker route is gated by the deployment's own admin login (page redirects to `/login`, APIs return 401), so it cannot be abused as a public probing tool.
+- The whole checker module is wrapped in an IIFE (zero symbol leakage — it embeds a vendored TLS library); its default footer was replaced because the original phoned a third-party visit counter with the deployment's hostname.
+- 代理检测融入同一部署：页面 /socks5-ui、接口 /socks5/*，支持 SOCKS5/HTTP/HTTPS/TURN/SSTP 单条与批量检测和出口信息。原项目无鉴权，整合版全部路由由部署自身的后台登录把关（页面跳登录、接口 401），杜绝被当作公开探测工具。模块整体包在 IIFE 内零符号泄漏；原默认页脚会向第三方统计服务上报部署域名，已替换为中性页脚。
+
+## [integration 1.5] - 2026-10-31
+
+### Living pool + its own UI identity
+
+- **Living node pool**: the upstream candidate list is now only a source. At subscription generation time, candidates for every `ipf://` region are probed in-process (TCP connect), dead ones are dropped, the fastest live ones are selected, and outcomes are remembered in a KV health registry (`IPF_health_v1`) — proven nodes are preferred, repeat-dead nodes are avoided, and the pool continuously heals itself through normal use. No cron, no extra setup; without socket support it degrades to plain sampling. The admin card shows pool vitality via `/?pool_stats=1`.
+- **UI identity**: the proxied admin and login pages receive the project's own theme (teal→blue brand gradient, branded primary buttons, selection/scrollbar accents) plus a floating 🌏 badge that opens the filter page; the settings card gets a matching gradient header and controls; the filter page itself is retitled to the project name.
+- 活池：上游候选表只作来源。订阅生成时逐地区进程内实测（TCP 连接探测），死节点剔除、最快者入选，结果记入 KV 健康档案（IPF_health_v1）——验过的优先、反复死亡的避开，池子在使用中自我修复。无定时任务、无额外配置；无 socket 环境时退化为普通采样。后台卡片经 /?pool_stats=1 显示节点池活性。
+- UI 差异化：代理下发的后台与登录页注入本项目主题（青绿→蓝品牌渐变、品牌主按钮、选区/滚动条点缀）与 🌏 悬浮徽章（点开筛选页）；设置卡片换上同色渐变头与控件；筛选页标题改为项目名。
+
+## [integration 1.4.1] - 2026-10-31
+
+### Fix
+
+- Admin card injection anchored to the **last** `</body>` — the upstream admin page embeds a `<template>` whose content contains a literal `</body>`, and injecting at the first occurrence buried the script inside the template where it never runs. The injected admin response is also marked `Cache-Control: no-store` so the shell can never go stale after an upgrade.
+- 管理页卡片注入改为锚定**最后一个** `</body>`——上游管理页内嵌的 `<template>` 内容里有一个字面量 `</body>`，注入到第一个会出现脚本被埋进模板、永不执行。注入后的管理页同时标注 `Cache-Control: no-store`，杜绝外壳缓存导致升级后看不到新版。
+
+## [integration 1.4] - 2026-10-31
+
+### Built-in admin entry
+
+- The admin page gains a 「🌏 内置国家优选」 card above the custom-IP editor (the upstream admin UI is proxied, so the card is injected while serving it — fully defensive: any failure leaves the original page untouched). Region chips are loaded from the deployment's own region list, the per-region count is a plain number input, and 启用并保存 / 停用 write through the admin's own `/admin/ADD.txt` channel. The card reflects the current `ipf://` state on open and warns when the subscription mode is not set to custom.
+- 管理页新增内置入口卡片：位于自定义优选编辑器上方（上游管理页为代理加载，卡片在下发时注入，全防御式，失败不影响原页面）。地区选项从本部署的地区列表实时加载，数量为普通数字输入，启用/停用经后台自有 `/admin/ADD.txt` 通道保存；打开页面即显示当前 `ipf://` 状态，订阅模式非自定义时给出提示。
+
+## [integration 1.3] - 2026-10-31
+
+### Deployment parity
+
+- The repository is now complete for upstream-style deployment: `img.png` is included, and the README deployment section mirrors edgetunnel's three quick paths (Pages upload / Pages + GitHub / Workers) with the same finishing steps (`ADMIN` variable + KV binding named `KV`) and zero extra configuration for the filter.
+- 仓库部署完整度与上游对齐：补齐 `img.png`，README 部署章节与上游一致的三条快速路径（Pages 上传 / Pages + GitHub / Workers），同样的收尾步骤（`ADMIN` 变量 + 名为 `KV` 的 KV 绑定），筛选功能零额外配置。
+
+## [integration 1.2] - 2026-10-31
+
+### Change
+
+- Fresh deployments now use the built-in filter out of the box: random-IP mode defaults to OFF, and with no custom preferred-IP list set, subscription generation falls back to the default entry `ipf://JP-HK-SG-US?limit=10`. The entry is ordinary editable data — any regions, any per-region limit, multiple `ipf://` lines, mixed with hand-written entries — and takes effect on the next subscription fetch.
+- 新装开箱即走内置筛选：随机 IP 模式默认关闭，未设置自定义优选列表时订阅生成自动使用默认条目 `ipf://JP-HK-SG-US?limit=10`。该条目是可自由编辑的普通数据——地区、单地区数量、多条 `ipf://`、与手写条目混排均可，改完下一次拉订阅即生效。
+
+## [integration 1.1] - 2026-10-31
+
+### Integration
+
+- The IP filter and the proxy core are now one self-contained unit: subscription generation expands `ipf://<regions>?limit=N` entries in the preferred-IP list (KV `ADD.txt`) in-process through the built-in filter module, so `/sub` serves country-filtered preferred IPs from the same deployment with no HTTP self-request and no external filter service.
+- 筛选与代理主体合为一体：订阅生成在进程内展开优选列表（KV `ADD.txt`）中的 `ipf://<地区>?limit=N` 条目，`/sub` 直接产出本部署的国家优选节点，无 HTTP 自调用、不依赖外部筛选服务。
+
+### Optimization
+
+- `config.json` is cached as raw text in-isolate for 30 seconds (admin saves invalidate immediately) instead of one KV read per request; the preferred-IP list source is read once instead of twice; a failed subscription-conversion call is retried once.
+- 配置原文 isolate 内缓存 30 秒（后台保存立即失效）；优选列表源只读一次 KV；订阅转换失败自动重试一次。
+
+## [2.1.20261008222327] - 2026-10-08 22:23:27
+
+### Debug
+
+- 修复 **报错1101** 信仰。
+
+## [2.1.20260923155300] - 2026-09-23 15:53:00
+
+### Debug
+
+- 修复 **本机标识**：统一头部与查询键的获取逻辑，避免 XHTTP padding、gRPC 请求识别及优选请求之间的标识不一致。
+- 优化 **优选请求**：向优选 API、优选订阅生成器和订阅转换请求的 User-Agent 中追加本机标识，提升请求关联性。
+
+### Change
+
+- 优化 **版本识别**：版本查询接口统一返回数字版本号。
+- 优化 **订阅请求**：向优选 API、优选订阅生成器和订阅转换请求的 User-Agent 中追加当前版本号，便于服务端识别版本。
+
+## [2.1.20260922200117] - 2026-09-22 20:01:17
+
+### Debug
+
+- 修复 **汇聚订阅**：统一设置 User-Agent，提升请求行为的一致性。
+
+## [2.1.20260907040834] - 2026-09-07 04:08:34
+
+### ADD
+
+- 新增 **订阅转换配置**：**展开规则全文**选项。
+
+## [2.1.20260904162413] - 2026-09-04 16:24:13
+
+### ADD
+
+- 新增 **ALPN** 字段支持：节点链接现已自动携带 ALPN 参数，适配更多客户端场景。
+
+### Debug
+
+- 修复 **HTTPS 代理**：上游服务器请求客户端证书（CertificateRequest）时握手失败的问题，现已回送空证书正常完成握手。[提交](https://github.com/cmliu/CF-Workers-CheckSocks5/commit/ae93bc28462a6df03795143a5caa85f717ba231a)
+
+## [2.1.20260811144522] - 2026-08-11 14:45:22
+
+### Change
+
+- 优化 **XHTTP** 上行传输：新增数据合包机制，小块数据合并后再统一发送，减少小包频繁写入，降低资源开销，大文件上传更流畅。
+
+## [2.1.20260810030901] - 2026-08-10 03:09:01
+
+### ADD
+
+- 新增 **XHTTP obfs padding** 接收端支持：识别 `xPaddingObfsMode`（tokenish / queryInHeader）混淆头。
+
+## [2.1.20260809231057] - 2026-08-09 23:10:57
+
+### Debug
+
+- 修复 **XHTTP链式代理** 参数解析：路径末尾多余的 `/` 会导致反代配置失效，现已兼容末尾斜杠。
+
+## [2.1.20260809201158] - 2026-08-09 20:11:58
+
+### Change
+
+- 优化 **XHTTP** 传输链路：TCP 数据改由 `request.body.pipeTo(socket.writable)` 与 `socket.readable.pipeTo(IdentityTransformStream)` 双向直通，不再经过 ReadableStream + 上行写入队列 + BYOB/Grain 逐块搬运，显著降低 CPU 占用。
+- 优化 **XHTTP** 连接管理：`forwardataTCP` 新增"仅建立连接"模式，建连并写入首包后直接返回 socket 交由 pipe 直通，同时保留直连失败后自动切换反代的兜底逻辑（gRPC/WS 调用方不受影响）。
+- 优化 **XHTTP UDP** 处理：UDP 分支独立拆出为专用处理函数，保留 Trojan UDP 反代与 DNS 转发逻辑。
+
+## [2.1.20260729235734] - 2026-07-29 23:57:34
+
+### Change
+
+- 修正 **PRELOAD_RACE_DIAL** 环境变量逻辑：默认值由 `true` 改为 `false`（默认**关闭**预加载竞速拨号），设置 `1` 或 `true` 则**开启**；同步修正 README 中该变量的说明。[提交](https://github.com/cmliu/edgetunnel/commit/aea8b85688ef6066116af551cfd5e6fd2ce77567)
+
+## [2.1.20260724150359] - 2026-07-24 15:03:59
+
+### Change
+
+- 同步 **GrainTCP** 最新传输优化：上行 Grain 合包目标由 `16KB` 调整为 `20KB`，并复用统一的收纳/合包核心；连续小块会在 drain 阶段机会性合并，减少高频 `writer.write()` 调用。[上游提交](https://github.com/ToiCF/GrainTCP/commit/1d22628f4d1413989f521f1d41591b0c72e658eb)
+- 优化下行 **GrainTCP** 聚合：保留 `32KB` 聚合上限，使用 `tail × 12` 低水位和最多 `4` 轮、每轮 `1ms` 的增长观察；flush 可连续发送多个聚合包，接近上限时及时发送，降低小包 WebSocket frame 数量。[上游提交](https://github.com/ToiCF/GrainTCP/commit/1d22628f4d1413989f521f1d41591b0c72e658eb)
+- 优化下行数据包处理：大块数据在 Grain 为空时直接发送，小块数据在 BYOB/default reader 路径中先脱离可复用读取缓冲；聚合结果复制后再发送，避免 scratch buffer 复用造成数据覆盖。[上游提交](https://github.com/ToiCF/GrainTCP/commit/1d22628f4d1413989f521f1d41591b0c72e658eb)
+- 基于上游传输模型增强 TCP 连接管理：加入 connection generation、socket identity 和旧下行 drain 屏障；重拨期间上行数据继续收纳并等待新 writer，旧 reader、定时器或连接的异步收尾不会污染新连接。[上游思路](https://github.com/ToiCF/GrainTCP/commit/1d22628f4d1413989f521f1d41591b0c72e658eb)
+- 基于上游 Grain 发送模型统一直发、分段发送、定时 flush 的串行发送链，并持久化异步发送错误；响应头仅在首次真实发送时消费，避免重拨或失效连接提前消耗协议响应头。[上游思路](https://github.com/ToiCF/GrainTCP/commit/1d22628f4d1413989f521f1d41591b0c72e658eb)
+- 保持现有多协议兼容性：WS 上行采用非等待入队以降低消息处理阻塞，XHTTP/gRPC 继续等待远端写入完成；本地保留 `16MiB / 4096` 条目的上传高水位保护，避免 Worker 队列无界增长。[上游变更](https://github.com/ToiCF/GrainTCP/commit/1d22628f4d1413989f521f1d41591b0c72e658eb)
+- 优化 仅在 **反代模式** 下启用本地测速响应，使用 **SOCKS5/HTTP/HTTPS/TURN/SSTP** 代理时改为正常转发测速请求。
+
+## [2.1.20260722191426] - 2026-07-22 19:14:26
+
+### Change
+
+- 适配 `http://cp.cloudflare.com/generate_204` 真连接测试地址。
+
+## [2.1.20260711190235] - 2026-07-11 19:02:35
+
+### ADD
+
+- 新增 **TCP_CONCURRENT_DIAL** 环境变量，可自定义 **TCP 并发拨号数**；设置后不再根据中国移动网络自动降为单路。
+- 新增 **PROXY_CONCURRENT_DIAL** 环境变量，可自定义 **反代并发拨号数**。
+
+## [2.1.20260711022318] - 2026-07-11 02:23:18
+
+### Change
+
+- 优化 **反代相关逻辑**：解决多反代节点参数因全局变量被意外覆盖导致不生效的问题。
+- 优化 **DoH 缓存**：缓存近期的域名解析结果，减少重复请求，提升解析速度并降低资源占用；对于没有解析结果的域名也会暂时缓存，避免反复查询。
+
+### ADD
+
+- 新增 **反代并发拨号数**：可自行调整反代连接的并发数量。并发数越高，连接速度越快，但 IP 切换也越频繁；并发数越低，连接过程则更加稳定。
+- 新增 **订阅转换配置**：更多功能选项，包括 **UDP**、**XUDP**、**TLS 1.3**、**插入节点类型** 和 **基础节点排序**，并同步透传到订阅转换后端。
+- 新增 **Trojan 回退代理（Fallback）**：Trojan 协议现在支持设置备用代理地址。当主连接不通时，可以自动切换到备用代理继续工作，让连接更稳定可靠。[PR #1359](https://github.com/cmliu/edgetunnel/pull/1359)
+
+## [2.1.20260617014121] - 2026-06-17 01:41:21
+
+### ADD
+
+- 订阅转换配置 增加 **仅输出节点信息** 的选项。
+
+## [2.1.20260611041617] - 2026-06-11 04:16:17
+
+### Change
+
+- 优化 **版本信息接口** 的 UUID 校验逻辑，提高校验安全性。
+
+## [2.1.20260609132903] - 2026-06-09 13:29:03
+
+### Debug
+
+- 修复 **报错1101** 特征码。
+
+### Change
+
+- 优化 **PROXYIP 解析缓存**：在缓存比较前统一将反代地址转为小写，避免同一反代地址因大小写不同重复解析。
+
+## [2.1.20260601154939] - 2026-06-01 15:49:39
+
+### Change
+
+- 适配 **Xray-core v26.2.6**：TLS 已移除 `allowInsecure` 配置项，Base64 订阅不再输出 **跳过证书验证** 功能；Clash 与 Sing-box 订阅不受影响。[Release](https://github.com/XTLS/Xray-core/releases/tag/v26.2.6)
+
+## [2.1.20260529014818] - 2026-05-29 01:48:18
+
+### Change
+
+- 优化 **中国移动** 直连访问时 TCP 并发拨号降级为单路，缓解CPU超时情况。
+
+## [2.1.20260526210857] - 2026-05-26 21:08:57
+
+### Debug
+
+- 修复 **TURN 认证**：允许 STUN 鉴权 challenge 中存在空 `REALM`，避免空 realm 被误判为缺失导致连接失败。
+
+## [2.1.20260518183745] - 2026-05-18 18:37:45
+
+### ADD
+
+- 新增 **PRELOAD_RACE_DIAL** 环境变量，可自定义 **TCP 预加载竞速拨号**：首次直连域名时可先通过 DoH 并发查询 A/AAAA 记录，优先使用 IPv4，数量不足时用 IPv6 补齐到 `TCP并发拨号数` 上限；反代失败兜底逻辑与普通首次直连拆分，避免误触发预加载。
+
+## [2.1.20260517185203] - 2026-05-17 18:52:03
+
+### Debug
+
+- 修复 **WS/XHTTP/gRPC 上传**：上行写入改为等待远端写入完成后再继续处理下一块，避免上传突发时在 Worker 内部快速堆积并触发 `upload queue overflow`。
+- 优化 **WS 显式传输队列**：上行队列保护从 256KB 调整为 16MB / 4096 条，并在队列清理时正确释放等待中的写入任务，减少大文件上传时的偶发溢出。
+
+## [2.1.20260515185129] - 2026-05-15 18:51:29
+
+### Change
+
+- 优化 **Shadowsocks 订阅**：关闭 TLS 时会自动将优选端口重写为 noTLS 端口。（但是该功能不适用于反代IP）
+- 优化 **GO2SOCKS5** 变量：从覆盖模式改为追加模式。[PR #1202](https://github.com/cmliu/edgetunnel/pull/1202)
+
+## [2.1.20260513042803] - 2026-05-13 04:28:03
+
+### Change
+
+- 优化 **VLESS** 热路径：UUID 预解码为 16 字节直接比较，首包解析改为偏移和 `subarray()` 少拷贝处理。[开源引用](https://github.com/ToiCF/GrainTCP)
+- 优化 **WS Early Data**：增加 8KB 上限保护，并避免普通 WebSocket 子协议被误当作 early data 注入首包。[开源引用](https://github.com/ToiCF/GrainTCP)
+- 优化 **WS/XHTTP/gRPC** 上行链路：新增有界队列、小包合并和 256KB 背压保护，减少高频小包写入次数并防止队列无限增长。[开源引用](https://github.com/ToiCF/GrainTCP)
+- 优化 下行 **GrainTCP** 发送流程：小包使用 microtask 和短静默窗口聚合，大包在 BYOB 路径中先刷新聚合器后直接发送，减少复制和 WebSocket frame 数量。[开源引用](https://github.com/ToiCF/GrainTCP)
+- 优化 TCP 建连流程：直连和 proxyip 反代候选启用 4 路并发拨号抢首个成功连接，SOCKS/HTTP/HTTPS/TURN/SSTP 代理链路保持原握手逻辑。[开源引用](https://github.com/ToiCF/GrainTCP)
+- 优化 WebSocket 握手和 WS 主链路传输：`allowHalfOpen` 增加异常回退，101 响应清空 `Sec-WebSocket-Extensions`，WS 主链路改用显式顺序队列处理。[开源引用](https://github.com/ToiCF/GrainTCP)
+
+## [2.1.20260511041705] - 2026-05-11 04:17:05
+
+### Change
+
+- 优化 **登录设置页面** 密码验证逻辑，避免小白设置 `ADMIN` 密码的时候存在换行符，导致密码怎么都输不对然后心态爆炸！
+
+### Delete
+
+- 移除 订阅响应头中的请求数刷新倒计时，避免小白看到后心态爆炸！
+
+## [2.1.20260508190728] - 2026-05-08 19:07:28
+
+### Debug
+
+- 修复 **随机优选** 时，订阅转换后遗漏运营商信息，导致无法生成对应运营商优选IP的问题。
+
+### Change
+
+- 优化 订阅转换时将提交临时 `TOKEN` 用于转换，避免真实订阅地址泄露。
+
+## [2.1.20260508041513] - 2026-05-08 04:15:13
+
+### Change
+
+- 优化 **PROXYIP** 域名解析流程：域名会优先读取 **TXT** 记录中的反代地址，未获取到 TXT 结果时再使用 **A** 记录解析结果。
+- 当 TXT 和 A 记录均无结果时，再请求 **AAAA** 记录，减少不必要的 IPv6 查询。
+
+### Delete
+
+- 移除 `.william` 域名特判和 Google DoH 备用重试逻辑，普通域名也可通过 TXT 记录配置反代地址。
+
+## [2.1.20260506175102] - 2026-05-06 17:51:02
+
+### New
+
+- 反代模式 中新增 **TURN 协议** 代理的功能。[开源引用](https://github.com/ToiCF/CF-Workers-TURN)
+- 反代模式 中新增 **SSTP(SoftEther) 协议** 代理的功能。[开源引用](https://github.com/ToiCF/CF-Workers-SoftEther)
+- 自定义订阅 中新增添加 **链式代理** 节点的功能。
+
+## [2.1.20260503011925] - 2026-05-03 01:19:25
+
+### Change
+
+- 适配 **Sing-box** 关于 ECH 自定义 **EchConfig 解析域名** 功能。
+- **自定义订阅** 适配 通配符优选域名。
+
+### Delete
+
+- 删除 **Clash** 关于 ECH 的 **EchConfig DNS服务** 备用DoH。
+
+## [2.1.20260417015756] - 2026-04-17 01:57:56
+
+### Debug
+
+- 同步上游项目更新，修复 **HTTPS 代理** 已知问题。[参考链接](https://t.me/Enkelte_notif/824)
+- 修复已知问题 [#1117](https://github.com/cmliu/edgetunnel/issues/1117) [#1119](https://github.com/cmliu/edgetunnel/issues/1119) [#1120](https://github.com/cmliu/edgetunnel/issues/1120)
+
+## [2.1.20260416044724] - 2026-04-16 04:47:24
+
+### New
+
+- Trojan 协议现已支持通过 UDP Over TCP 方式进行 DNS 查询。
+- 反向代理模式中新增 **HTTPS 代理** 功能。[开源引用](https://github.com/ToiCF/CF-Workers-HTTPS)
+
+## [2.1.20260413174651] - 2026-04-13 17:46:51
+
+### Change
+
+- 优化WebSocket数据传输逻辑，支持BYOB模式以提高性能和灵活性。
+
+## [2.1.20260410060317] - 2026-04-10 06:03:17
+
+### New
+
+- 新增 Shadowsocks 协议 **AEAD 加密传输**，为非 TLS 传输模式提供内容加密。
+
+## [2.1.0]
+
+### New
+- VLESS/Trojan 协议现已支持 XHTTP 和 gRPC 传输方式。
+
+## [2.0.0]
+
+### New
+
+- 项目架构已完全重写，新增前端 Web 页面。[前端源码](https://github.com/EDT-Pages/EDT-Pages.github.io)

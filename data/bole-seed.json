@@ -1,0 +1,410 @@
+{
+ "name": "bole-seed",
+ "version": "2026-12-12.3",
+ "generated_at": "2026-12-12T00:00:00Z",
+ "vantage": "境内实测",
+ "ttl_hours": 48,
+ "source": "self-measured",
+ "entries": [
+  {
+   "ip": "172.66.134.149",
+   "colo": "HKG",
+   "tcp_ms": 70,
+   "tls_ms": 70,
+   "success_rate": 1.0,
+   "download_mbps": 3
+  },
+  {
+   "ip": "104.21.94.48",
+   "colo": "HKG",
+   "tcp_ms": 70,
+   "tls_ms": 70,
+   "success_rate": 1.0,
+   "download_mbps": 2
+  },
+  {
+   "ip": "104.25.241.205",
+   "colo": "HKG",
+   "tcp_ms": 70,
+   "tls_ms": 70,
+   "success_rate": 1.0,
+   "download_mbps": 2
+  },
+  {
+   "ip": "104.21.89.193",
+   "colo": "HKG",
+   "tcp_ms": 70,
+   "tls_ms": 70,
+   "success_rate": 1.0,
+   "download_mbps": 3
+  },
+  {
+   "ip": "104.25.240.206",
+   "colo": "HKG",
+   "tcp_ms": 70,
+   "tls_ms": 70,
+   "success_rate": 1.0,
+   "download_mbps": 1
+  },
+  {
+   "ip": "104.17.146.45",
+   "colo": "HKG",
+   "tcp_ms": 70,
+   "tls_ms": 80,
+   "success_rate": 1.0,
+   "download_mbps": 1
+  },
+  {
+   "ip": "104.21.87.123",
+   "colo": "HKG",
+   "tcp_ms": 70,
+   "tls_ms": 70,
+   "success_rate": 1.0,
+   "download_mbps": 1
+  },
+  {
+   "ip": "104.17.31.31",
+   "colo": "HKG",
+   "tcp_ms": 70,
+   "tls_ms": 80,
+   "success_rate": 1.0,
+   "download_mbps": 1
+  },
+  {
+   "ip": "172.66.207.234",
+   "colo": "HKG",
+   "tcp_ms": 100,
+   "tls_ms": 80,
+   "success_rate": 1.0,
+   "download_mbps": 2
+  },
+  {
+   "ip": "104.25.242.211",
+   "colo": "HKG",
+   "tcp_ms": 70,
+   "tls_ms": 110,
+   "success_rate": 1.0,
+   "download_mbps": 2
+  },
+  {
+   "ip": "104.17.144.42",
+   "colo": "HKG",
+   "tcp_ms": 90,
+   "tls_ms": 90,
+   "success_rate": 1.0,
+   "download_mbps": 1
+  },
+  {
+   "ip": "104.19.42.16",
+   "colo": "HKG",
+   "tcp_ms": 60,
+   "tls_ms": 60,
+   "success_rate": 0.667,
+   "download_mbps": 1
+  },
+  {
+   "ip": "104.25.243.216",
+   "colo": "HKG",
+   "tcp_ms": 90,
+   "tls_ms": 100,
+   "success_rate": 1.0,
+   "download_mbps": 1
+  },
+  {
+   "ip": "104.16.254.61",
+   "colo": "HKG",
+   "tcp_ms": 90,
+   "tls_ms": 90,
+   "success_rate": 1.0,
+   "download_mbps": 2
+  },
+  {
+   "ip": "104.16.146.123",
+   "colo": "HKG",
+   "tcp_ms": 90,
+   "tls_ms": 100,
+   "success_rate": 1.0,
+   "download_mbps": 3
+  },
+  {
+   "ip": "104.25.248.87",
+   "colo": "HKG",
+   "tcp_ms": 80,
+   "tls_ms": 110,
+   "success_rate": 1.0,
+   "download_mbps": 2
+  },
+  {
+   "ip": "104.17.29.74",
+   "colo": "HKG",
+   "tcp_ms": 80,
+   "tls_ms": 110,
+   "success_rate": 1.0,
+   "download_mbps": 2
+  },
+  {
+   "ip": "104.25.244.205",
+   "colo": "HKG",
+   "tcp_ms": 70,
+   "tls_ms": 130,
+   "success_rate": 1.0,
+   "download_mbps": 2
+  },
+  {
+   "ip": "104.17.160.4",
+   "colo": "HKG",
+   "tcp_ms": 90,
+   "tls_ms": 100,
+   "success_rate": 1.0,
+   "download_mbps": 1
+  },
+  {
+   "ip": "104.25.254.19",
+   "colo": "HKG",
+   "tcp_ms": 90,
+   "tls_ms": 130,
+   "success_rate": 1.0,
+   "download_mbps": 2
+  },
+  {
+   "ip": "104.25.252.121",
+   "colo": "HKG",
+   "tcp_ms": 90,
+   "tls_ms": 140,
+   "success_rate": 1.0,
+   "download_mbps": 2
+  },
+  {
+   "ip": "172.66.212.144",
+   "colo": "HKG",
+   "tcp_ms": 70,
+   "tls_ms": 160,
+   "success_rate": 1.0,
+   "download_mbps": 2
+  },
+  {
+   "ip": "104.17.191.135",
+   "colo": "HKG",
+   "tcp_ms": 110,
+   "tls_ms": 140,
+   "success_rate": 1.0,
+   "download_mbps": 6
+  },
+  {
+   "ip": "104.17.147.234",
+   "colo": "HKG",
+   "tcp_ms": 110,
+   "tls_ms": 120,
+   "success_rate": 1.0,
+   "download_mbps": 1
+  },
+  {
+   "ip": "172.66.137.213",
+   "colo": "HKG",
+   "tcp_ms": 90,
+   "tls_ms": 160,
+   "success_rate": 1.0,
+   "download_mbps": 1
+  },
+  {
+   "ip": "104.17.48.189",
+   "colo": "HKG",
+   "tcp_ms": 110,
+   "tls_ms": 150,
+   "success_rate": 1.0,
+   "download_mbps": 2
+  },
+  {
+   "ip": "104.19.146.148",
+   "colo": "HKG",
+   "tcp_ms": 110,
+   "tls_ms": 130,
+   "success_rate": 1.0,
+   "download_mbps": 1
+  },
+  {
+   "ip": "104.17.26.121",
+   "colo": "HKG",
+   "tcp_ms": 130,
+   "tls_ms": 130,
+   "success_rate": 1.0,
+   "download_mbps": 1
+  },
+  {
+   "ip": "104.19.51.151",
+   "colo": "HKG",
+   "tcp_ms": 120,
+   "tls_ms": 130,
+   "success_rate": 1.0,
+   "download_mbps": 1
+  },
+  {
+   "ip": "104.16.248.103",
+   "colo": "HKG",
+   "tcp_ms": 120,
+   "tls_ms": 140,
+   "success_rate": 1.0,
+   "download_mbps": 1
+  },
+  {
+   "ip": "104.17.241.100",
+   "colo": "SEA",
+   "tcp_ms": 170,
+   "tls_ms": 180,
+   "success_rate": 1.0,
+   "download_mbps": null
+  },
+  {
+   "ip": "104.21.24.160",
+   "colo": "SEA",
+   "tcp_ms": 170,
+   "tls_ms": 180,
+   "success_rate": 1.0,
+   "download_mbps": null
+  },
+  {
+   "ip": "104.18.0.43",
+   "colo": "SEA",
+   "tcp_ms": 170,
+   "tls_ms": 180,
+   "success_rate": 1.0,
+   "download_mbps": null
+  },
+  {
+   "ip": "104.17.236.197",
+   "colo": "SEA",
+   "tcp_ms": 170,
+   "tls_ms": 180,
+   "success_rate": 1.0,
+   "download_mbps": null
+  },
+  {
+   "ip": "172.66.42.49",
+   "colo": "SEA",
+   "tcp_ms": 170,
+   "tls_ms": 180,
+   "success_rate": 1.0,
+   "download_mbps": null
+  },
+  {
+   "ip": "104.17.233.127",
+   "colo": "SEA",
+   "tcp_ms": 180,
+   "tls_ms": 180,
+   "success_rate": 1.0,
+   "download_mbps": null
+  },
+  {
+   "ip": "104.17.253.0",
+   "colo": "SEA",
+   "tcp_ms": 170,
+   "tls_ms": 180,
+   "success_rate": 1.0,
+   "download_mbps": null
+  },
+  {
+   "ip": "104.26.10.47",
+   "colo": "SEA",
+   "tcp_ms": 170,
+   "tls_ms": 180,
+   "success_rate": 1.0,
+   "download_mbps": null
+  },
+  {
+   "ip": "104.17.201.190",
+   "colo": "LAX",
+   "tcp_ms": 180,
+   "tls_ms": 190,
+   "success_rate": 1.0,
+   "download_mbps": null
+  },
+  {
+   "ip": "104.18.110.146",
+   "colo": "LAX",
+   "tcp_ms": 180,
+   "tls_ms": 190,
+   "success_rate": 1.0,
+   "download_mbps": null
+  },
+  {
+   "ip": "104.16.36.137",
+   "colo": "LAX",
+   "tcp_ms": 180,
+   "tls_ms": 190,
+   "success_rate": 1.0,
+   "download_mbps": null
+  },
+  {
+   "ip": "104.16.9.230",
+   "colo": "LAX",
+   "tcp_ms": 180,
+   "tls_ms": 190,
+   "success_rate": 1.0,
+   "download_mbps": null
+  },
+  {
+   "ip": "104.19.13.127",
+   "colo": "LAX",
+   "tcp_ms": 180,
+   "tls_ms": 190,
+   "success_rate": 1.0,
+   "download_mbps": null
+  },
+  {
+   "ip": "104.17.141.112",
+   "colo": "LAX",
+   "tcp_ms": 180,
+   "tls_ms": 190,
+   "success_rate": 1.0,
+   "download_mbps": null
+  },
+  {
+   "ip": "104.19.210.118",
+   "colo": "LAX",
+   "tcp_ms": 180,
+   "tls_ms": 190,
+   "success_rate": 1.0,
+   "download_mbps": null
+  },
+  {
+   "ip": "198.41.199.79",
+   "colo": "LAX",
+   "tcp_ms": 180,
+   "tls_ms": 190,
+   "success_rate": 1.0,
+   "download_mbps": null
+  },
+  {
+   "ip": "104.21.38.194",
+   "colo": "SJC",
+   "tcp_ms": 190,
+   "tls_ms": 200,
+   "success_rate": 1.0,
+   "download_mbps": null
+  },
+  {
+   "ip": "104.21.33.242",
+   "colo": "SJC",
+   "tcp_ms": 210,
+   "tls_ms": 200,
+   "success_rate": 1.0,
+   "download_mbps": null
+  },
+  {
+   "ip": "104.21.44.85",
+   "colo": "SJC",
+   "tcp_ms": 190,
+   "tls_ms": 440,
+   "success_rate": 1.0,
+   "download_mbps": null
+  },
+  {
+   "ip": "162.159.237.144",
+   "colo": "SJC",
+   "tcp_ms": 1190,
+   "tls_ms": 200,
+   "success_rate": 1.0,
+   "download_mbps": null
+  }
+ ]
+}
